@@ -20,8 +20,8 @@ process.stdin.on('data', chunk => {
       process.stdin.setRawMode(false);
       process.stdin.pause();
       process.stdout.write('\n');
-      if (password.length < 12) {
-        console.error('Choisis un mot de passe d’au moins 12 caractères.');
+      if (password.length < 8) {
+        console.error('Le mot de passe doit contenir au moins 8 caractères.');
         process.exit(1);
       }
       const salt = randomBytes(16).toString('hex');
