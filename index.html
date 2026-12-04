@@ -13,7 +13,22 @@
     <title>Mes gardes</title>
   </head>
   <body class="locked">
-    <div id="root"></div>
+    <div id="root">
+      <div id="login">
+        <div class="lbox">
+          <img src="/app-icon.png" alt="" />
+          <h1>Mes gardes</h1>
+          <p class="sub">Connecte-toi pour accéder à ton espace.</p>
+          <label for="l-u">Nom d’utilisateur</label>
+          <input id="l-u" autocomplete="username" autocapitalize="none" spellcheck="false" />
+          <label for="l-p">Mot de passe</label>
+          <input id="l-p" type="password" autocomplete="current-password" />
+          <label class="lrem"><input type="checkbox" id="l-r" checked /> Rester connecté sur cet appareil</label>
+          <div id="l-err"></div>
+          <button class="btn" id="l-go" type="button">Se connecter</button>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

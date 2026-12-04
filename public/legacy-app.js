@@ -169,7 +169,7 @@ document.addEventListener("click",e=>{
   save();render()}
  else if(a==="editnote"){const n=S.notes.find(x=>x.id===id);$("#n-k").value=n.childId;$("#n-s").value=n.src;$("#n-t").value=n.text;const ab=document.querySelector('[data-act="addnote"]');ab.dataset.id=id;ab.textContent="Enregistrer la modification";$("#n-t").focus()}
  else if(a==="delnote"){S.notes=S.notes.filter(x=>x.id!==id);save();render()}
- else if(a==="logout"){try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}document.body.classList.add("locked");$("#l-p").value=""}
+ else if(a==="logout"){fetch("/api/logout",{method:"POST",credentials:"same-origin"}).finally(()=>{document.body.classList.add("locked");$("#l-p").value="";try{localStorage.removeItem("mg-auth")}catch(e){}})}
  else if(a==="kid")kidModal(id);
  else if(a==="addkid")kidForm();
  else if(a==="editkid")kidForm(id);
@@ -181,18 +181,27 @@ document.addEventListener("click",e=>{
  else if(a==="delkid"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmer la suppression ?";return}S.children=S.children.filter(c=>c.id!==id);S.sessions=S.sessions.filter(s=>s.childId!==id);S.notes=S.notes.filter(n=>n.childId!==id);save();close();render()}
 });
 render();
-const AUTH={salt:"d51ce9bdba11c9e3d30a0710878a00f2",iter:150000,hash:"006ccf87f2770c2a42fcb67c70378797b8993473a6d0cc7996639a8de14c54f1"},AK="mg-auth";
-const hex2buf=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-async function kdf(u,p){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(u.trim().toLowerCase()+"\n"+p),"PBKDF2",false,["deriveBits"]);
- const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:hex2buf(AUTH.salt),iterations:AUTH.iter},key,256);
- return[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")}
-const getA=()=>{try{return localStorage.getItem(AK)||sessionStorage.getItem(AK)}catch(e){return null}};
-if(getA()===AUTH.hash)document.body.classList.remove("locked");
-let fails=0;
-async function doLogin(){const m=$("#l-err");
- if(!(window.crypto&&crypto.subtle)){m.textContent="Ce navigateur ne permet pas la connexion sécurisée.";return}
- const h=await kdf($("#l-u").value,$("#l-p").value);
- if(h===AUTH.hash){try{($("#l-r").checked?localStorage:sessionStorage).setItem(AK,h)}catch(e){}$("#l-p").value="";m.textContent="";document.body.classList.remove("locked");render()}
- else{fails++;m.textContent="Nom d’utilisateur ou mot de passe incorrect.";const b=$("#l-go");b.disabled=true;setTimeout(()=>{b.disabled=false},Math.min(fails*1500,15000))}}
+async function syncAuth(){
+ try{localStorage.removeItem("mg-auth");sessionStorage.removeItem("mg-auth")}catch(e){}
+ try{
+  const r=await fetch("/api/session",{credentials:"same-origin",cache:"no-store"});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||"Connexion au serveur impossible.");
+  document.body.classList.toggle("locked",!data.authenticated);
+  if(data.authenticated)render();
+ }catch(e){document.body.classList.add("locked")}
+}
+async function doLogin(){
+ const message=$("#l-err"),button=$("#l-go");
+ message.textContent="";button.disabled=true;
+ try{
+  const r=await fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("#l-u").value,password:$("#l-p").value,remember:$("#l-r").checked})});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||"Nom d?utilisateur ou mot de passe incorrect.");
+  $("#l-p").value="";document.body.classList.remove("locked");render();
+ }catch(e){message.textContent=e.message||"Connexion au serveur impossible."}
+ finally{button.disabled=false}
+}
 $("#l-go").addEventListener("click",doLogin);
 ["l-u","l-p"].forEach(i=>$("#"+i).addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()}));
+syncAuth();
