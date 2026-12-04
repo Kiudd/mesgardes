@@ -96,3 +96,4 @@ body.locked #login{display:flex}body.locked .frame,body.locked .ov{display:none!
 .lbox .btn{width:100%;text-align:center;margin-top:6px;padding:13px}.lbox .btn[disabled]{opacity:.5}
 label.lrem{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px;color:var(--ink)}label.lrem input{width:auto}
 #l-err{color:#c0392b;font-size:13px;min-height:18px;margin:10px 0 4px}
+.lbox .btn{display:block;width:max-content;margin:6px 0 0 auto;padding:13px 22px}

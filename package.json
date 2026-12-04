@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "auth:hash": "node scripts/create-password-hash.mjs"
+    "auth:hash": "node scripts/create-password-hash.mjs",
+    "auth:local": "node scripts/configure-local-auth.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
