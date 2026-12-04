@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import LoginScreen from './components/LoginScreen.jsx';
 import AppShell from './components/AppShell.jsx';
 
